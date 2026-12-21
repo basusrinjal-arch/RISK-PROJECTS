@@ -1,0 +1,657 @@
+<title>ECL Reserve Walk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+  :root{
+    --paper:#F3F5F1;
+    --band:#E9EDE6;
+    --ink:#1A211C;
+    --ink-2:#525C53;
+    --ink-3:#778178;
+    --rule:#C8D0C5;
+    --rule-strong:#9AA697;
+    --debit:#9C2F22;
+    --credit:#2C5A72;
+    --tick:#3B6B49;
+    --flag:#8A6A18;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --paper:#12150F;
+      --band:#1A1E17;
+      --ink:#E7EBE1;
+      --ink-2:#A3AEA1;
+      --ink-3:#7C877B;
+      --rule:#333A31;
+      --rule-strong:#4E574B;
+      --debit:#DE7C68;
+      --credit:#84B4D0;
+      --tick:#7FBC8F;
+      --flag:#D2AE55;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#12150F;
+    --band:#1A1E17;
+    --ink:#E7EBE1;
+    --ink-2:#A3AEA1;
+    --ink-3:#7C877B;
+    --rule:#333A31;
+    --rule-strong:#4E574B;
+    --debit:#DE7C68;
+    --credit:#84B4D0;
+    --tick:#7FBC8F;
+    --flag:#D2AE55;
+  }
+
+  *{box-sizing:border-box}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Source Serif 4","Iowan Old Style",Georgia,serif;
+    font-size:17px;
+    line-height:1.62;
+    padding-inline:22px;
+    padding-block:0;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:960px;margin:0 auto;padding-block:0 72px}
+  p{margin:0 0 1em;max-width:66ch}
+  h1,h2,h3,.eyebrow,.num,table,.tag{font-family:"Libre Franklin","Helvetica Neue",Arial,sans-serif}
+  .num,.mono,.eyebrow,.tag{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+  .num,td.n,th.n{font-variant-numeric:tabular-nums}
+
+  /* ---------- masthead ---------- */
+  header.mast{
+    border-bottom:2.5px solid var(--ink);
+    padding-block:52px 14px;
+    margin-bottom:8px;
+  }
+  .kicker{
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.20em;
+    text-transform:uppercase;color:var(--ink-2);margin-bottom:18px;
+  }
+  h1{
+    font-size:clamp(2.1rem,6.2vw,3.5rem);line-height:1.02;font-weight:700;
+    letter-spacing:-.025em;margin:0 0 .35em;text-wrap:balance;
+  }
+  .standfirst{
+    font-size:clamp(1.02rem,2.4vw,1.22rem);color:var(--ink-2);max-width:60ch;
+    margin:0 0 26px;
+  }
+  .mastmeta{
+    display:flex;flex-wrap:wrap;gap:0 34px;
+    font-family:"IBM Plex Mono",monospace;font-size:11.5px;
+    letter-spacing:.05em;color:var(--ink-3);text-transform:uppercase;
+    border-top:1px solid var(--rule);padding-top:12px;
+  }
+  .mastmeta b{color:var(--ink-2);font-weight:500}
+
+  /* ---------- section furniture ---------- */
+  section{padding-block:38px 6px;border-top:1px solid var(--rule)}
+  section:first-of-type{border-top:none}
+  .eyebrow{
+    font-size:11px;letter-spacing:.19em;text-transform:uppercase;
+    color:var(--debit);margin-bottom:9px;
+  }
+  h2{
+    font-size:clamp(1.35rem,3.4vw,1.85rem);font-weight:700;letter-spacing:-.018em;
+    margin:0 0 .55em;text-wrap:balance;line-height:1.15;
+  }
+  h3{
+    font-size:.95rem;font-weight:600;letter-spacing:.01em;margin:32px 0 .5em;
+  }
+  .lede{font-size:1.06rem}
+
+  /* ---------- headline strip ---------- */
+  .strip{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));
+    border-top:1px solid var(--rule-strong);border-bottom:1px solid var(--rule-strong);
+    margin:26px 0 6px;
+  }
+  .strip div{padding:16px 18px 15px;border-left:1px solid var(--rule);
+    display:flex;flex-direction:column;justify-content:space-between}
+  .strip div:first-child{border-left:none}
+  .strip dt{
+    font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.11em;
+    text-transform:uppercase;color:var(--ink-3);margin-bottom:8px;
+    min-height:2.6em;
+  }
+  .strip dd{
+    margin:0;font-family:"Libre Franklin",sans-serif;font-weight:600;
+    font-size:1.5rem;letter-spacing:-.02em;font-variant-numeric:tabular-nums;
+  }
+  .strip dd small{display:block;font-size:.72rem;font-weight:500;color:var(--ink-3);
+    letter-spacing:.02em;margin-top:3px}
+  .up{color:var(--debit)}
+  .down{color:var(--credit)}
+
+  /* ---------- schedules ---------- */
+  .scroll{overflow-x:auto;margin:22px 0 8px;-webkit-overflow-scrolling:touch}
+  table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:520px}
+  caption{
+    text-align:left;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+    letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+    padding-bottom:9px;
+  }
+  th{
+    font-weight:600;font-size:11px;letter-spacing:.07em;text-transform:uppercase;
+    color:var(--ink-2);text-align:left;padding:0 12px 7px 0;
+    border-bottom:1.5px solid var(--rule-strong);vertical-align:bottom;
+  }
+  th.n,td.n{text-align:right}
+  td{padding:8px 12px 8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+  td.n{font-family:"IBM Plex Mono",monospace;font-size:13px}
+  tbody tr:last-child td{border-bottom:1px solid var(--rule-strong)}
+  tr.total td{font-weight:600;border-top:1px solid var(--rule-strong);border-bottom:2px solid var(--ink)}
+  tr.total td.n{font-family:"Libre Franklin",sans-serif;font-weight:600}
+  tr.sub td{color:var(--ink-2)}
+  .tag{
+    display:inline-block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;
+    padding:2px 7px;border:1px solid currentColor;border-radius:2px;
+  }
+  .tag.tie{color:var(--tick)}
+  .tag.flag{color:var(--flag)}
+  .note{font-size:13px;color:var(--ink-2);max-width:74ch;margin-top:12px}
+
+  /* ---------- figures ---------- */
+  figure{margin:26px 0 8px}
+  figure .scroll{margin:0}
+  svg{max-width:100%;height:auto;display:block}
+  figcaption{
+    font-size:12.5px;color:var(--ink-2);margin-top:12px;max-width:70ch;
+    padding-left:0;
+  }
+  .fig-wide{min-width:660px}
+  .fig-lin{min-width:520px}
+
+  /* ---------- callout ---------- */
+  .pull{
+    border-left:3px solid var(--debit);padding:6px 0 6px 20px;margin:30px 0;
+    font-size:1.14rem;line-height:1.45;max-width:56ch;
+  }
+  .pull b{font-weight:600}
+
+  /* ---------- two-column prose ---------- */
+  .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:0 40px}
+  .cols p{max-width:46ch}
+
+  /* ---------- checklist ---------- */
+  ul.ticks{list-style:none;padding:0;margin:20px 0;max-width:74ch}
+  ul.ticks li{
+    display:grid;grid-template-columns:auto 1fr;gap:12px;
+    padding:9px 0;border-bottom:1px solid var(--rule);font-size:14.5px;
+  }
+  ul.ticks li span:first-child{color:var(--tick);font-family:"IBM Plex Mono",monospace;font-size:12px}
+
+  /* ---------- file manifest ---------- */
+  dl.files{margin:20px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0 40px}
+  dl.files dt{
+    font-family:"IBM Plex Mono",monospace;font-size:12.5px;margin-top:16px;
+    color:var(--ink);
+  }
+  dl.files dd{margin:2px 0 0;font-size:13.5px;color:var(--ink-2);max-width:46ch}
+
+  ol.steps{max-width:66ch;padding-left:1.1em}
+  ol.steps li{margin-bottom:.55em}
+
+  footer{
+    border-top:2.5px solid var(--ink);margin-top:56px;padding-top:16px;
+    font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink-3);
+    display:flex;flex-wrap:wrap;gap:8px 30px;
+  }
+  @media (max-width:520px){
+    body{font-size:16px;padding-inline:18px}
+    .strip div{padding:13px 14px}
+    .strip dd{font-size:1.3rem}
+  }
+  @media (prefers-reduced-motion:no-preference){
+    .strip dd{transition:color .2s}
+  }
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="kicker">Proof of work &nbsp;·&nbsp; IFRS 9 / Ind AS 109 &nbsp;·&nbsp; Retail loan book</div>
+  <h1>ECL Reserve Walk<br>&amp; Data Lineage</h1>
+  <p class="standfirst">A quarter-on-quarter expected-credit-loss walk built on a working ECL engine: where the allowance came from, what moved it, and how much of the split is an artefact of the order you apply the drivers in.</p>
+  <div class="mastmeta">
+    <span><b>Period</b> 31-Mar-2027 → 30-Jun-2027</span>
+    <span><b>Basis</b> Lifetime / 12-month ECL</span>
+    <span><b>Currency</b> INR crore</span>
+    <span><b>Author</b> Srinjal Basu</span>
+  </div>
+</header>
+
+<section>
+  <div class="eyebrow">The one-page answer</div>
+  <h2>The reserve rose 20.9%. The book grew 1.9%.</h2>
+  <p class="lede">Almost none of the movement is volume. Two drivers account for more than the whole increase — borrower credit quality, and a darker macro forecast — and everything else is small or negative.</p>
+
+  <dl class="strip">
+    <div><dt>Opening allowance</dt><dd>19.64</dd></div>
+    <div><dt>Closing allowance</dt><dd>23.73</dd></div>
+    <div><dt>Movement</dt><dd class="up">+4.09 <small>+20.9%</small></dd></div>
+    <div><dt>Exposure growth</dt><dd>+1.9%</dd></div>
+    <div><dt>Coverage ratio</dt><dd>1.18% <small>from 0.99%</small></dd></div>
+    <div><dt>Provision expense</dt><dd class="up">5.99</dd></div>
+  </dl>
+
+  <div class="cols">
+    <div>
+      <p><b>Credit quality contributed ₹2.91 cr.</b> 656 loans crossed from Stage 1 into Stage 2 during the quarter. None of them defaulted and their balances barely moved, but the allowance basis switched from twelve-month to lifetime — the cliff effect. That single migration carried ₹0.56 cr of build on its own, and a further 104 loans fell into Stage 3, adding ₹2.29 cr.</p>
+      <p><b>The macro forecast contributed ₹1.37 cr.</b> The downside path deepened and its probability weight went from 25% to 28%. Nothing observable in the book changed; the reserve rose anyway, because expected loss is convex in the macro variables.</p>
+    </div>
+    <div>
+      <p><b>Volume is not the story.</b> The book grew, but the book driver is <i>negative</i> ₹0.16 cr: amortisation and run-off on the seasoned back book released more reserve than the new business brought in at origination-quality PDs. Split out, pure volume is +₹0.35 cr and mix +₹0.07 cr, against −₹0.58 cr of seasoning, amortisation and new-business risk.</p>
+      <p><b>Write-offs released ₹0.66 cr.</b> Twenty-eight Stage 3 loans were charged off at ₹2.20 cr gross, against ₹0.31 cr of recoveries. Model recalibration and overlays are together under ₹0.28 cr.</p>
+    </div>
+  </div>
+
+  <p class="pull"><b>Lineage tells you where a change can enter the reserve. The walk tells you how much each entry point contributed.</b> Everything below is one or the other.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Schedule 1</div>
+  <h2>Allowance roll-forward</h2>
+  <p>The identity that links the balance sheet to the P&amp;L. Provision expense is not an input — it falls out of the other four lines, and it equals net charge-offs plus the reserve build.</p>
+  <div class="scroll">
+  <table>
+    <caption>Movement in the allowance for expected credit losses · INR crore</caption>
+    <tbody>
+      <tr><td>Opening allowance, 31-Mar-2027</td><td class="n">19.64</td><td>Engine output on the opening tape, opening macro, model and overlays</td></tr>
+      <tr><td>Add: provision expense charged to P&amp;L</td><td class="n up">5.99</td><td>The plug: closing less opening, plus charge-offs, less recoveries</td></tr>
+      <tr><td>Less: gross charge-offs</td><td class="n down">(2.20)</td><td>28 Stage 3 loans written off during the quarter</td></tr>
+      <tr><td>Add: recoveries of amounts previously written off</td><td class="n">0.31</td><td>Post-write-off collections</td></tr>
+      <tr class="total"><td>Closing allowance, 30-Jun-2027</td><td class="n">23.73</td><td>Engine output on the closing tape, closing macro, model and overlays</td></tr>
+      <tr class="sub"><td>Memo: net charge-offs</td><td class="n">1.89</td><td rowspan="2">Provision expense = net charge-offs + reserve build = 1.89 + 4.09 = 5.99</td></tr>
+      <tr class="sub"><td>Memo: reserve build</td><td class="n">4.09</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Schedule 2</div>
+  <h2>The walk</h2>
+  <p>Each step re-runs the whole ECL engine with one set of inputs switched from its opening state to its closing state — not a formula decomposition, but 128 full model runs, which is what makes the attribution below possible.</p>
+
+  <figure>
+    <div class="scroll">
+      <svg class="fig-wide" viewBox="0 0 900 402" role="img" aria-label="Waterfall chart of the reserve walk from an opening allowance of 19.64 crore to a closing allowance of 23.73 crore, with credit quality contributing 2.91 crore and the macro forecast 1.37 crore.">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <!-- grid -->
+        <g stroke="currentColor" stroke-width="0.5" opacity="0.28">
+          <line x1="92" y1="340" x2="880" y2="340"/>
+          <line x1="92" y1="290" x2="880" y2="290"/>
+          <line x1="92" y1="240" x2="880" y2="240"/>
+          <line x1="92" y1="190" x2="880" y2="190"/>
+          <line x1="92" y1="140" x2="880" y2="140"/>
+          <line x1="92" y1="90" x2="880" y2="90"/>
+          <line x1="92" y1="40" x2="880" y2="40"/>
+        </g>
+        <g fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="12" text-anchor="end" opacity="0.65">
+          <text x="84" y="344">18.00</text>
+          <text x="84" y="294">19.00</text>
+          <text x="84" y="244">20.00</text>
+          <text x="84" y="194">21.00</text>
+          <text x="84" y="144">22.00</text>
+          <text x="84" y="94">23.00</text>
+          <text x="84" y="44">24.00</text>
+        </g>
+        <text x="20" y="24" fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="11" opacity="0.65">INR crore · axis truncated at 18.00</text>
+
+        <!-- bars -->
+        <g>
+          <rect x="108" y="258.1" width="52" height="81.9" fill="currentColor" opacity="0.72"/>
+          <rect x="196" y="258.1" width="52" height="33.1" fill="var(--credit)"/>
+          <rect x="284" y="291.1" width="52" height="7.9" fill="var(--credit)"/>
+          <rect x="371" y="153.4" width="52" height="145.6" fill="var(--debit)"/>
+          <rect x="459" y="135.6" width="52" height="17.7" fill="var(--debit)"/>
+          <rect x="547" y="67.2" width="52" height="68.5" fill="var(--debit)"/>
+          <rect x="635" y="61.4" width="52" height="5.8" fill="var(--debit)"/>
+          <rect x="722" y="53.3" width="52" height="8.1" fill="var(--debit)"/>
+          <rect x="810" y="53.3" width="52" height="286.7" fill="currentColor" opacity="0.72"/>
+        </g>
+        <!-- connectors -->
+        <g stroke="currentColor" stroke-width="0.8" opacity="0.4" stroke-dasharray="2 3">
+          <line x1="160" y1="258.1" x2="196" y2="258.1"/>
+          <line x1="248" y1="291.1" x2="284" y2="291.1"/>
+          <line x1="336" y1="299.0" x2="371" y2="299.0"/>
+          <line x1="423" y1="153.4" x2="459" y2="153.4"/>
+          <line x1="511" y1="135.6" x2="547" y2="135.6"/>
+          <line x1="599" y1="67.2" x2="635" y2="67.2"/>
+          <line x1="687" y1="61.4" x2="722" y2="61.4"/>
+          <line x1="774" y1="53.3" x2="810" y2="53.3"/>
+        </g>
+        <!-- value labels -->
+        <g font-family="IBM Plex Mono, monospace" font-size="13" text-anchor="middle">
+          <text x="134" y="250" fill="currentColor">19.64</text>
+          <text x="222" y="305" fill="var(--credit)">−0.66</text>
+          <text x="310" y="313" fill="var(--credit)">−0.16</text>
+          <text x="397" y="145" fill="var(--debit)">+2.91</text>
+          <text x="485" y="127" fill="var(--debit)">+0.35</text>
+          <text x="573" y="59" fill="var(--debit)">+1.37</text>
+          <text x="661" y="53" fill="var(--debit)">+0.12</text>
+          <text x="748" y="45" fill="var(--debit)">+0.16</text>
+          <text x="836" y="45" fill="currentColor">23.73</text>
+        </g>
+        <!-- category labels -->
+        <g font-family="Libre Franklin, sans-serif" font-size="12.5" text-anchor="middle" fill="currentColor">
+          <text x="134" y="362">Opening</text>
+          <text x="222" y="362">Write-offs</text>
+          <text x="310" y="362">Book</text>
+          <text x="397" y="362">Credit</text>
+          <text x="485" y="362">LGD</text>
+          <text x="573" y="362">Macro</text>
+          <text x="661" y="362">Model</text>
+          <text x="748" y="362">Overlay</text>
+          <text x="836" y="362">Closing</text>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="10.5" text-anchor="middle" fill="currentColor" opacity="0.6">
+          <text x="134" y="380">31-Mar-27</text>
+          <text x="836" y="380">30-Jun-27</text>
+        </g>
+        <line x1="92" y1="340" x2="880" y2="340" stroke="currentColor" stroke-width="1.2"/>
+      </svg>
+    </div>
+    <figcaption>Red bars charge the P&amp;L, blue bars release reserve. Credit quality and the macro forecast between them contribute ₹4.28 cr against a total movement of ₹4.09 cr — every other driver nets to a release.</figcaption>
+  </figure>
+
+  <div class="scroll">
+  <table>
+    <caption>Driver bridge · standard presentation order · INR crore</caption>
+    <thead><tr><th>Driver</th><th class="n">Movement</th><th class="n">Running</th><th class="n">% of opening</th><th>What changed</th></tr></thead>
+    <tbody>
+      <tr><td>Opening allowance</td><td class="n">—</td><td class="n">19.64</td><td class="n">—</td><td>—</td></tr>
+      <tr><td>Write-offs</td><td class="n down">(0.66)</td><td class="n">18.98</td><td class="n">(3.4%)</td><td>28 Stage 3 loans charged off; the reserve they carried is released</td></tr>
+      <tr><td>Book movement</td><td class="n down">(0.16)</td><td class="n">18.82</td><td class="n">(0.8%)</td><td>1,525 new loans, 252 closures, one quarter of amortisation</td></tr>
+      <tr><td>Credit quality</td><td class="n up">2.91</td><td class="n">21.73</td><td class="n">14.8%</td><td>DPD roll, point-in-time PD refresh, 760 deteriorating stage migrations</td></tr>
+      <tr><td>Collateral / LGD</td><td class="n up">0.35</td><td class="n">22.09</td><td class="n">1.8%</td><td>Security revaluation on the secured book</td></tr>
+      <tr><td>Macro forecast</td><td class="n up">1.37</td><td class="n">23.46</td><td class="n">7.0%</td><td>Downside path deepened; its weight 25% → 28%</td></tr>
+      <tr><td>Model change</td><td class="n up">0.12</td><td class="n">23.57</td><td class="n">0.6%</td><td>Personal loan LGD 72%→68%, card CCF 45%→52%, home loan LGD 18%→19%</td></tr>
+      <tr><td>Overlay</td><td class="n up">0.16</td><td class="n">23.73</td><td class="n">0.8%</td><td>Unsecured overlay 7%→10.5%; LAP data-quality overlay released</td></tr>
+      <tr class="total"><td>Closing allowance</td><td class="n">4.09</td><td class="n">23.73</td><td class="n">20.9%</td><td>Ties to the roll-forward</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Inside the book driver</h3>
+  <div class="scroll">
+  <table>
+    <caption>Volume, mix and residual · INR crore</caption>
+    <thead><tr><th>Component</th><th class="n">Amount</th><th>Definition</th></tr></thead>
+    <tbody>
+      <tr><td>Pure volume</td><td class="n up">0.35</td><td>Every segment grown at the portfolio growth rate, held at its opening loss rate</td></tr>
+      <tr><td>Mix</td><td class="n up">0.07</td><td>Reallocation between segments, at those same opening loss rates</td></tr>
+      <tr><td>New-business risk, seasoning, amortisation</td><td class="n down">(0.58)</td><td>New loans written at different risk from the back book, plus a quarter of seasoning and principal repayment</td></tr>
+      <tr class="total"><td>Book movement</td><td class="n down">(0.16)</td><td></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Splitting volume from mix matters because the two have different owners. Volume is a business decision; mix is a risk-appetite decision; the residual is the model telling you what the new business actually looks like.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Schedule 3</div>
+  <h2>The ordering problem</h2>
+  <p>A sequential walk has to hand the interaction between drivers — a bigger book <i>and</i> worse credit is real money — to one of them, and it hands it to whichever is applied second. The total is invariant. The split is not.</p>
+
+  <div class="scroll">
+  <table>
+    <caption>Three attributions of the same ₹4.09 cr movement · INR crore</caption>
+    <thead><tr><th>Driver</th><th class="n">Standard order</th><th class="n">Reversed order</th><th class="n">Shapley value</th><th class="n">Spread</th><th class="n">Spread / Shapley</th></tr></thead>
+    <tbody>
+      <tr><td>Write-offs</td><td class="n">(0.66)</td><td class="n">(0.66)</td><td class="n">(0.66)</td><td class="n">0.00</td><td class="n">0.0%</td></tr>
+      <tr><td>Book movement</td><td class="n">(0.16)</td><td class="n">(0.43)</td><td class="n">(0.32)</td><td class="n">0.28</td><td class="n">(87.1%)</td></tr>
+      <tr><td>Credit quality</td><td class="n">2.91</td><td class="n">3.34</td><td class="n">3.13</td><td class="n">(0.43)</td><td class="n">(13.8%)</td></tr>
+      <tr><td>Collateral / LGD</td><td class="n">0.35</td><td class="n">0.35</td><td class="n">0.36</td><td class="n">0.01</td><td class="n">1.8%</td></tr>
+      <tr><td>Macro forecast</td><td class="n">1.37</td><td class="n">1.30</td><td class="n">1.34</td><td class="n">0.07</td><td class="n">5.3%</td></tr>
+      <tr><td>Model change</td><td class="n">0.12</td><td class="n">0.06</td><td class="n">0.09</td><td class="n">0.06</td><td class="n">63.8%</td></tr>
+      <tr><td>Overlay</td><td class="n">0.16</td><td class="n">0.14</td><td class="n">0.15</td><td class="n">0.02</td><td class="n">15.0%</td></tr>
+      <tr class="total"><td>Total movement</td><td class="n">4.09</td><td class="n">4.09</td><td class="n">4.09</td><td class="n">0.00</td><td class="n">—</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="cols">
+    <div>
+      <p>Reverse the order and credit quality gains ₹0.43 cr while the book driver loses ₹0.28 cr — a 14% and an 87% swing on drivers whose underlying facts have not changed at all. If a committee is told that credit quality drove ₹2.91 cr, the honest footnote is that ₹0.43 cr of that number is a convention.</p>
+    </div>
+    <div>
+      <p>The Shapley value is each driver's average marginal contribution over all 5,040 orderings of the seven drivers, computed here from all 128 coalitions — every one a full re-run of the engine. It is order-free, and it still sums exactly to ₹4.09 cr.</p>
+    </div>
+  </div>
+  <p class="note"><b>What to actually do:</b> fix one order in the accounting policy, apply it every quarter so the series is comparable, and keep the Shapley figures as a sense-check on how much of the split is an artefact of that choice. Changing the order between quarters is how a bank accidentally reports a trend that does not exist.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Schedule 4</div>
+  <h2>Where it sits</h2>
+  <div class="scroll">
+  <table>
+    <caption>Segment analysis · INR crore</caption>
+    <thead><tr><th>Segment</th><th class="n">EAD Q1</th><th class="n">EAD Q2</th><th class="n">ECL Q1</th><th class="n">ECL Q2</th><th class="n">Coverage Q1</th><th class="n">Coverage Q2</th><th class="n">Δ bps</th></tr></thead>
+    <tbody>
+      <tr><td>Home Loan</td><td class="n">1,075.46</td><td class="n">1,102.51</td><td class="n">2.90</td><td class="n">3.71</td><td class="n">0.27%</td><td class="n">0.34%</td><td class="n up">+7</td></tr>
+      <tr><td>LAP</td><td class="n">566.97</td><td class="n">575.41</td><td class="n">5.39</td><td class="n">6.42</td><td class="n">0.95%</td><td class="n">1.11%</td><td class="n up">+16</td></tr>
+      <tr><td>Auto Loan</td><td class="n">160.97</td><td class="n">155.44</td><td class="n">2.20</td><td class="n">2.44</td><td class="n">1.37%</td><td class="n">1.57%</td><td class="n up">+21</td></tr>
+      <tr><td>Personal Loan</td><td class="n">136.44</td><td class="n">136.18</td><td class="n">6.01</td><td class="n">6.79</td><td class="n">4.40%</td><td class="n">4.98%</td><td class="n up">+58</td></tr>
+      <tr><td>Credit Card</td><td class="n">38.20</td><td class="n">45.58</td><td class="n">3.15</td><td class="n">4.38</td><td class="n">8.24%</td><td class="n">9.61%</td><td class="n up">+138</td></tr>
+      <tr class="total"><td>Total</td><td class="n">1,978.05</td><td class="n">2,015.11</td><td class="n">19.64</td><td class="n">23.73</td><td class="n">0.99%</td><td class="n">1.18%</td><td class="n up">+18</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">Unsecured is 9.0% of exposure and 47.1% of the reserve. The card book grew 19.3% in the quarter and its coverage rose 138 bps at the same time — the combination a risk committee wants flagged, because growth into a deteriorating segment is the one movement that looks benign in the volume driver and expensive everywhere else.</p>
+
+  <h3>Stage migration</h3>
+  <div class="scroll">
+  <table>
+    <caption>Loans present in both quarters · count, and reserve carried in INR crore</caption>
+    <thead><tr><th>From → To</th><th class="n">Stage 1</th><th class="n">Stage 2</th><th class="n">Stage 3</th><th class="n">Total</th><th class="n">Δ reserve</th></tr></thead>
+    <tbody>
+      <tr><td>Stage 1 at 31-Mar</td><td class="n">11,998</td><td class="n">656</td><td class="n">—</td><td class="n">12,654</td><td class="n up">+1.10</td></tr>
+      <tr><td>Stage 2 at 31-Mar</td><td class="n">264</td><td class="n">972</td><td class="n">104</td><td class="n">1,340</td><td class="n up">+2.12</td></tr>
+      <tr><td>Stage 3 at 31-Mar</td><td class="n">—</td><td class="n">—</td><td class="n">126</td><td class="n">126</td><td class="n down">(0.24)</td></tr>
+      <tr class="total"><td>Total at 30-Jun</td><td class="n">12,262</td><td class="n">1,628</td><td class="n">230</td><td class="n">14,120</td><td class="n up">+2.97</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="note">The 656 loans that moved 1 → 2 carried ₹0.69 cr at the opening date and ₹1.25 cr at the closing date — an 82% increase in allowance on loans that are still performing. That is the cliff effect, and in an IFRS 9 walk it is usually the largest single component of the credit-quality driver.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Schedule 5</div>
+  <h2>Why the reserve is not the base case</h2>
+  <div class="scroll">
+  <table>
+    <caption>Probability-weighted scenario ECL · INR crore</caption>
+    <thead><tr><th>Scenario</th><th class="n">Weight Q1</th><th class="n">ECL Q1</th><th class="n">Weight Q2</th><th class="n">ECL Q2</th><th class="n">× base Q2</th></tr></thead>
+    <tbody>
+      <tr><td>Upside</td><td class="n">20.0%</td><td class="n">12.64</td><td class="n">17.5%</td><td class="n">15.20</td><td class="n">0.81×</td></tr>
+      <tr><td>Base</td><td class="n">55.0%</td><td class="n">15.97</td><td class="n">54.5%</td><td class="n">18.70</td><td class="n">1.00×</td></tr>
+      <tr><td>Downside</td><td class="n">25.0%</td><td class="n">30.29</td><td class="n">28.0%</td><td class="n">35.07</td><td class="n">1.88×</td></tr>
+      <tr class="total"><td>Probability-weighted</td><td class="n">100%</td><td class="n">18.88</td><td class="n">100%</td><td class="n">22.67</td><td class="n">1.21×</td></tr>
+      <tr class="sub"><td>Convexity premium over base</td><td class="n">—</td><td class="n up">2.92</td><td class="n">—</td><td class="n up">3.97</td><td class="n">+21.2%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>The weighted reserve sits 21% above the base case because losses rise faster in a bad state than they fall in a good one. Expected loss is convex in unemployment and growth, so the expectation of the loss exceeds the loss evaluated at the expected macro path — Jensen's inequality, doing real work on a real number.</p>
+  <p class="note">Figures above are modelled ECL before overlays, which is why the weighted totals sit below the reported allowance. This is the driver a provisioning committee finds hardest to accept, because nothing observable in the book has moved — and the one most exposed to challenge, which is why the weights live in the accounting policy, approved and minuted, rather than inside the model.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Lineage</div>
+  <h2>Where a change can enter</h2>
+  <p>The pipeline exists so that a number on the provision line can be traced back to a field in a source system. It is also the map of the walk: every driver in Schedule 2 enters the reserve at a specific node.</p>
+
+  <figure>
+    <div class="scroll">
+      <svg class="fig-lin" viewBox="0 0 720 706" role="img" aria-label="Vertical flow of the credit reserve pipeline from source systems through ingestion, data quality, transformation, model inputs, model execution, the ECL engine and overlays to reported outputs, with each of the seven walk drivers tagged to the node where it enters.">
+        <defs>
+          <marker id="fl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L10,5 L0,10 z" fill="currentColor"/>
+          </marker>
+        </defs>
+        <g font-family="Libre Franklin, sans-serif">
+          <!-- 1 -->
+          <rect x="40" y="20" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="41" font-size="13.5" font-weight="600" fill="currentColor">1 · Source systems</text>
+          <text x="54" y="60" font-size="11.5" fill="currentColor" opacity="0.72">Core banking · collections · collateral · bureau · GL · macro</text>
+          <!-- 2 -->
+          <rect x="40" y="96" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="117" font-size="13.5" font-weight="600" fill="currentColor">2 · Ingestion and staging</text>
+          <text x="54" y="136" font-size="11.5" fill="currentColor" opacity="0.72">ETL into the warehouse; keys cast and standardised</text>
+          <!-- 3 -->
+          <rect x="40" y="172" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="193" font-size="13.5" font-weight="600" fill="currentColor">3 · Data quality and reconciliation</text>
+          <text x="54" y="212" font-size="11.5" fill="currentColor" opacity="0.72">Completeness · duplicates · nulls · balances tied to the GL</text>
+          <!-- 4 -->
+          <rect x="40" y="248" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="269" font-size="13.5" font-weight="600" fill="currentColor">4 · Transformation and enrichment</text>
+          <text x="54" y="288" font-size="11.5" fill="currentColor" opacity="0.72">DPD buckets · segment · vintage · LTV · staging flags</text>
+          <!-- 5 -->
+          <rect x="40" y="324" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="345" font-size="13.5" font-weight="600" fill="currentColor">5 · Model inputs</text>
+          <text x="54" y="364" font-size="11.5" fill="currentColor" opacity="0.72">Risk drivers and macro variables, by scenario</text>
+          <!-- 6 -->
+          <rect x="40" y="400" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="421" font-size="13.5" font-weight="600" fill="currentColor">6 · Model execution</text>
+          <text x="54" y="440" font-size="11.5" fill="currentColor" opacity="0.72">PD, LGD and EAD term structures by segment</text>
+          <!-- 7 -->
+          <rect x="40" y="476" width="360" height="54" fill="none" stroke="var(--debit)" stroke-width="1.6"/>
+          <text x="54" y="497" font-size="13.5" font-weight="600" fill="var(--debit)">7 · ECL engine</text>
+          <text x="54" y="516" font-size="11.5" fill="var(--debit)" opacity="0.9">Combine · discount at EIR · probability-weight scenarios</text>
+          <!-- 8 -->
+          <rect x="40" y="552" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="573" font-size="13.5" font-weight="600" fill="currentColor">8 · Overlays</text>
+          <text x="54" y="592" font-size="11.5" fill="currentColor" opacity="0.72">Management adjustments the model cannot capture</text>
+          <!-- 9 -->
+          <rect x="40" y="628" width="360" height="54" fill="none" stroke="currentColor" stroke-width="1.1"/>
+          <text x="54" y="649" font-size="13.5" font-weight="600" fill="currentColor">9 · Review and outputs</text>
+          <text x="54" y="668" font-size="11.5" fill="currentColor" opacity="0.72">Roll-forward · walk · sign-off · GL posting · MIS</text>
+        </g>
+        <!-- flow arrows -->
+        <g stroke="currentColor" stroke-width="1.1" marker-end="url(#fl)" opacity="0.75">
+          <line x1="220" y1="74" x2="220" y2="93"/>
+          <line x1="220" y1="150" x2="220" y2="169"/>
+          <line x1="220" y1="226" x2="220" y2="245"/>
+          <line x1="220" y1="302" x2="220" y2="321"/>
+          <line x1="220" y1="378" x2="220" y2="397"/>
+          <line x1="220" y1="454" x2="220" y2="473"/>
+          <line x1="220" y1="530" x2="220" y2="549"/>
+          <line x1="220" y1="606" x2="220" y2="625"/>
+        </g>
+        <!-- driver tags -->
+        <g stroke="var(--debit)" stroke-width="1" opacity="0.8">
+          <line x1="400" y1="47" x2="432" y2="47"/>
+          <line x1="400" y1="275" x2="432" y2="275"/>
+          <line x1="400" y1="351" x2="432" y2="351"/>
+          <line x1="400" y1="427" x2="432" y2="427"/>
+          <line x1="400" y1="579" x2="432" y2="579"/>
+        </g>
+        <g font-family="IBM Plex Mono, monospace" font-size="11" fill="var(--debit)">
+          <text x="440" y="44">Write-offs</text>
+          <text x="440" y="58">Book movement</text>
+          <text x="440" y="272">Credit quality</text>
+          <text x="440" y="286">Collateral / LGD</text>
+          <text x="440" y="355">Macro forecast</text>
+          <text x="440" y="431">Model change</text>
+          <text x="440" y="583">Overlay</text>
+        </g>
+        <text x="440" y="20" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="currentColor" opacity="0.6" letter-spacing="1">DRIVER ENTRY POINTS</text>
+      </svg>
+    </div>
+    <figcaption>The seven drivers of Schedule 2, mapped to the node of the pipeline each one enters at. A variance you cannot place on this diagram is a variance you have not explained.</figcaption>
+  </figure>
+
+  <h3>Critical data elements</h3>
+  <p>Sixteen fields are registered as CDEs — fields that move the reserve materially. Each carries a source table and column, the transformation applied, an owner and a control. Five that matter most:</p>
+  <div class="scroll">
+  <table>
+    <caption>Extract from the CDE register · full register in the workbook</caption>
+    <thead><tr><th>Field</th><th>Source</th><th>Transformation</th><th>Control</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">drawn_balance</td><td>cb_loan_balance.prin_os_amt</td><td>Principal outstanding at snapshot; excludes accrued interest and unamortised fees</td><td>Reconciled to the GL control account</td></tr>
+      <tr><td class="mono">dpd</td><td>coll_delinquency.days_past_due</td><td>Maximum DPD across all facilities of the borrower, so staging is applied at borrower level</td><td>Bucket distribution vs prior quarter</td></tr>
+      <tr><td class="mono">pd12_orig</td><td>model_pd_history.pd_12m_at_orig</td><td>PD at origination, retained for the life of the loan — the denominator of the SICR test</td><td>Coverage check: every loan must carry one</td></tr>
+      <tr><td class="mono">ccf</td><td>model_ead_param.ccf_segment</td><td>Credit conversion factor from a pre-default drawdown study on revolving lines</td><td>Study refreshed annually; change approved by model risk</td></tr>
+      <tr><td class="mono">overlay_rate</td><td>mgmt_overlay.overlay_pct</td><td>Percentage uplift on modelled ECL, by segment</td><td>Documented rationale, owner and release condition</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>How the register was built</h3>
+  <ol class="steps">
+    <li>Start at the reported number and trace backwards — the report, the table behind it, the table behind that, down to source. Forwards from source you find everything; backwards from the output you find only what matters.</li>
+    <li>For each node capture the table, the key fields, the actual transformation rule, the owner, the frequency and the control.</li>
+    <li>Mark the critical data elements — the fields that move the reserve materially, not every column in the warehouse.</li>
+    <li>Talk to the model owners, the data engineers and finance. Code tells you what happens; people tell you why it happens that way.</li>
+    <li>Validate by running individual loans end to end and checking they land in the output with the right numbers. Five loans are rebuilt from first principles in the workbook and tie to the engine to twelve decimal places.</li>
+  </ol>
+</section>
+
+<section>
+  <div class="eyebrow">Controls</div>
+  <h2>What was checked before the number left the model</h2>
+  <ul class="ticks">
+    <li><span>PASS</span><span>Opening and closing loan counts reconcile to the source universe — 14,400 and 15,645. A short tape means loans were dropped in ingestion, usually an <span class="mono">INNER JOIN</span> upstream.</span></li>
+    <li><span>PASS</span><span>No duplicate <span class="mono">loan_id</span> on either tape. Duplicate keys inflate the reserve without raising an error; the pandas merge runs with <span class="mono">validate="one_to_one"</span> so it fails loudly instead.</span></li>
+    <li><span>PASS</span><span>No null or negative EAD; no loan where ECL exceeds EAD, which would point straight at an LGD or CCF error.</span></li>
+    <li><span>PASS</span><span>No loan in Stage 3 without 90+ DPD or an impairment flag — the staging rule and the tape agree on what a default is.</span></li>
+    <li><span>TIE</span><span>The bridge closes to the roll-forward, the reversed-order walk and the Shapley attribution reach the same ₹4.09 cr, the segment analysis ties to both the opening and closing allowance, and the book split ties to the book driver. Eight tie-outs, all clean.</span></li>
+    <li><span>TIE</span><span>Five sample loans, one per segment, rebuilt month by month in Excel formulas against the Python engine: maximum difference 7×10<sup>−13</sup>.</span></li>
+  </ul>
+  <p class="note"><b>What a reviewer asks next:</b> which loans moved 1 → 2, and was it the 30-DPD backstop or the relative PD test that fired? Is each overlay owned, dated and released on a stated condition? Was the model change approved before the quarter-end run, and is the reserve disclosed pre- and post-change? Do the scenario weights match the ones used for planning and stress testing?</p>
+</section>
+
+<section>
+  <div class="eyebrow">The pack</div>
+  <h2>What is in it</h2>
+  <dl class="files">
+    <div>
+      <dt>ECL_Reserve_Walk_and_Lineage_Pack.xlsx</dt>
+      <dd>Twelve tabs, 2,192 live formulas, zero errors. Assumptions, roll-forward, bridge with waterfall, ordering sensitivity, segment analysis, migration matrix, scenarios, loan trace, controls, CDE register, Power BI guide.</dd>
+      <dt>ecl_engine.py</dt>
+      <dd>The model. Hazard-based PD term structure, macro satellite scalars with a reasonable-and-supportable period and reversion, IFRS 9 staging, EIR discounting, scenario weighting, overlays.</dd>
+      <dt>build_portfolio.py</dt>
+      <dd>Two quarter-end snapshots of a 14,400-loan retail book, with each driver stored as its own block of columns so the engine can be re-run with any subset switched on.</dd>
+    </div>
+    <div>
+      <dt>run_walk.py</dt>
+      <dd>128 coalition runs, the sequential and reversed bridges, the Shapley attribution, the roll-forward, the migration matrix and the tie-outs.</dd>
+      <dt>build_excel.py · build_powerbi.py</dt>
+      <dd>The workbook, and a Power BI star schema — two fact tables, four dimensions, twenty-four DAX measures including the running-total measure behind the waterfall visual.</dd>
+      <dt>fact_loan_ecl.csv</dt>
+      <dd>30,045 rows at loan × quarter grain, ready to load.</dd>
+    </div>
+  </dl>
+</section>
+
+<section>
+  <div class="eyebrow">On the record</div>
+  <h2>Four things worth being able to say</h2>
+  <div class="cols">
+    <div>
+      <p><b>On reserves versus capital.</b> A Basel PD-LGD model integrates the tail of the loss distribution — worst-case default rate at 99.9%, capital as LGD × (WCDR − PD). This engine integrates the mean of the same distribution. Same inputs, different moment, and a different calibration: point-in-time rather than through-the-cycle PDs, best-estimate rather than downturn LGD, explicit probability-weighted scenarios rather than stress buried in a quantile.</p>
+      <p><b>On the cliff.</b> A loan that crosses into Stage 2 has not defaulted, its balance has barely moved, and its allowance goes from twelve-month to lifetime. 656 of them did that this quarter and took the allowance on that cohort up 82%.</p>
+    </div>
+    <div>
+      <p><b>On ordering.</b> Reverse the driver order and credit quality moves by ₹0.43 cr with no underlying fact changing. Fix the order in policy, apply it every quarter, and hold a Shapley attribution alongside so you know how much of the split is convention.</p>
+      <p><b>On the diagnosis.</b> Reserve up 20.9% on 1.9% balance growth: rule out data first using lineage, separate charge-offs from provision in the roll-forward, decompose the rate-driven remainder into credit, macro, model and overlay, drill by segment, then check the known events — new scenario, changed weights, recalibration, new overlay.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Srinjal Basu</span>
+  <span>PGDM 2026–28 · Great Lakes Institute of Management, Gurgaon</span>
+  <span>Portfolio synthetic · engine, walk and controls are not</span>
+</footer>
+
+</div>

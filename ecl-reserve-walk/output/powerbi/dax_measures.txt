@@ -1,0 +1,98 @@
+-- ECL Reserve Walk dashboard - DAX measures
+-- Paste each into Power BI Desktop as a new measure on fact_loan_ecl,
+-- except the bridge measures, which belong on fact_driver_bridge.
+-- dim_date must be marked as a date table (Table tools > Mark as date
+-- table > date_key) before any time intelligence will work.
+
+Total ECL =
+SUM ( fact_loan_ecl[ecl_total_cr] )
+
+Total EAD =
+SUM ( fact_loan_ecl[ead_cr] )
+
+Modelled ECL =
+SUM ( fact_loan_ecl[ecl_modelled_cr] )
+
+Overlay =
+SUM ( fact_loan_ecl[overlay_cr] )
+
+Overlay share =
+DIVIDE ( [Overlay], [Total ECL] )
+
+Coverage % =
+DIVIDE ( [Total ECL], [Total EAD] )
+
+Loan count =
+DISTINCTCOUNT ( fact_loan_ecl[loan_id] )
+
+ECL PQ =
+CALCULATE ( [Total ECL], PREVIOUSQUARTER ( dim_date[date_key] ) )
+
+ECL QoQ =
+[Total ECL] - [ECL PQ]
+
+ECL QoQ % =
+DIVIDE ( [ECL QoQ], [ECL PQ] )
+
+EAD PQ =
+CALCULATE ( [Total EAD], PREVIOUSQUARTER ( dim_date[date_key] ) )
+
+EAD QoQ % =
+DIVIDE ( [Total EAD] - [EAD PQ], [EAD PQ] )
+
+Coverage PQ =
+CALCULATE ( [Coverage %], PREVIOUSQUARTER ( dim_date[date_key] ) )
+
+Coverage change bps =
+( [Coverage %] - [Coverage PQ] ) * 10000
+
+Stage 2+3 ECL =
+CALCULATE ( [Total ECL], fact_loan_ecl[stage] IN { 2, 3 } )
+
+Stage 2+3 share of ECL =
+DIVIDE ( [Stage 2+3 ECL], [Total ECL] )
+
+Stage 2+3 EAD =
+CALCULATE ( [Total EAD], fact_loan_ecl[stage] IN { 2, 3 } )
+
+Stage 2+3 share of EAD =
+DIVIDE ( [Stage 2+3 EAD], [Total EAD] )
+
+Downside multiple =
+DIVIDE (
+    SUM ( fact_loan_ecl[ecl_downside_lakh] ),
+    SUM ( fact_loan_ecl[ecl_base_lakh] )
+)
+
+-- fact_driver_bridge -----------------------------------------------
+
+Bridge movement =
+SUM ( fact_driver_bridge[movement_cr] )
+
+Bridge running total =
+CALCULATE (
+    [Bridge movement],
+    FILTER (
+        ALLSELECTED ( fact_driver_bridge ),
+        fact_driver_bridge[step] <= MAX ( fact_driver_bridge[step] )
+    )
+)
+
+Shapley movement =
+SUM ( fact_driver_bridge[shapley_cr] )
+
+Ordering spread =
+[Bridge movement] - SUM ( fact_driver_bridge[sequential_rev_cr] )
+
+Ordering spread % =
+DIVIDE ( [Ordering spread], [Shapley movement] )
+
+-- Notes ---------------------------------------------------------------
+-- Measure vs calculated column, if you are asked:
+--   [Total ECL] is a measure. It is evaluated at query time, in whatever
+--   filter context the slicers and the visual create, so one definition
+--   serves every level of every hierarchy.
+--   fact_loan_ecl[dpd_bucket] is a calculated column. It is evaluated
+--   row by row at refresh, stored in the model, and cannot respond to a
+--   slicer. Use columns for things you slice BY, measures for things you
+--   aggregate.

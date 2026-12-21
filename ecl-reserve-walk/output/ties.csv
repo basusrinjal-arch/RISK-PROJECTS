@@ -1,0 +1,7 @@
+check,value_cr,target_cr,difference_cr,status
+Sequential bridge (standard order) sums to the movement,4.094871558631596,4.094871558631596,0.0,TIE
+Sequential bridge (reversed order) sums to the movement,4.094871558631596,4.094871558631596,0.0,TIE
+Shapley attribution sums to the movement,4.094871558631596,4.094871558631596,0.0,TIE
+Book split sums to the book driver,-0.1573607510191551,-0.15736075101915503,-5.551115123125783e-17,TIE
+Roll-forward closes to the closing allowance,23.733446086645582,23.733446086645582,0.0,TIE
+Segment summary ties to closing allowance,23.73344608664558,23.733446086645582,-3.552713678800501e-15,TIE

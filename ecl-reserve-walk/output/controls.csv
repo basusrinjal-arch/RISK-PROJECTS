@@ -1,0 +1,7 @@
+control,expected,actual,status
+"C1 Loan count, opening tape vs source universe",14400,14400,PASS
+"C2 Loan count, closing tape vs source universe",15645,15645,PASS
+C3 Duplicate loan_id in closing tape,0,0,PASS
+C4 Loans with null or negative EAD,0,0,PASS
+C5 ECL exceeds EAD on any loan,0,0,PASS
+C6 Stage 3 loans with DPD < 90 and no impaired flag,0,0,PASS

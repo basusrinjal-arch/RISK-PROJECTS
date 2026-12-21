@@ -1,0 +1,6 @@
+segment_key,segment,secured,product_family,sort_order
+3,Home Loan,Secured,Mortgage,1
+4,LAP,Secured,Mortgage,2
+1,Auto Loan,Secured,Vehicle,3
+5,Personal Loan,Unsecured,Personal,4
+2,Credit Card,Unsecured,Revolving,5

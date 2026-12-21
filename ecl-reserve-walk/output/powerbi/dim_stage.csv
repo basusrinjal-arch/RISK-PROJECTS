@@ -1,0 +1,4 @@
+stage,stage_label,ecl_basis,definition
+1,Stage 1 - performing,12-month ECL,No significant increase in credit risk since origination
+2,Stage 2 - significant increase,Lifetime ECL,"30+ DPD backstop, relative PD trigger or watchlist"
+3,Stage 3 - credit impaired,Lifetime ECL,90+ DPD or unlikely to pay
