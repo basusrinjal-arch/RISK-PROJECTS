@@ -2,7 +2,6 @@
 
 An IFRS 9 / Ind AS 109 expected-credit-loss engine, a quarter-on-quarter
 reserve walk with driver attribution, and the data lineage behind both.
-Built as proof of work for a credit modelling / credit reserves role.
 
 **Headline:** on a ₹2,015 cr retail loan book, the allowance moved from
 ₹19.64 cr to ₹23.73 cr — up 20.9% on exposure growth of 1.9%. Credit
@@ -127,15 +126,6 @@ Nineteen independent checks pass, including:
 The workbook recalculates clean: 2,192 formulas, zero errors.
 
 ---
-
-## CV line
-
-> Extended a Basel-style PD-LGD credit risk model into an IFRS 9 ECL
-> engine with staging and probability-weighted macro scenarios on a
-> 14,400-loan, ₹2,015 cr retail book; built a quarter-on-quarter reserve
-> walk attributing a 20.9% movement to volume, credit quality, macro,
-> model and overlays across 128 model runs, with a Shapley cross-check on
-> driver ordering and end-to-end data lineage documentation.
 
 The portfolio is synthetic. The engine, the walk, the lineage and the
 controls are not.
