@@ -28,7 +28,9 @@ Case study with charts: https://basusrinjal-arch.github.io/#case-pd-lgd
 | Two loans (ρ = 0.3) | 18,520 | 20,955 |
 | Three loans | 57,581 | 64,990 |
 
-**Analytical vs Monte Carlo.** The simulated columns use `RAND()`, so they change every time the workbook recalculates and settle around the analytical figures. For example, single-borrower EL is ₹2,00,000 analytically.
+**Analytical vs Monte Carlo.** The simulated columns use `RAND()`, so they change every time the workbook recalculates. For one borrower, and for two independent loans, they settle around the analytical figures; single-borrower EL, for example, is ₹2,00,000 analytically.
+
+For the two linked loans, expected loss does the same, but simulated unexpected loss settles near ₹19,184 against ₹20,955 from the formula. The formula takes ρ = 0.3 as the correlation between the defaults. The simulation takes it as the correlation between the borrowers' asset values, which leaves the defaults only about 0.08 correlated.
 
 **Cholesky factor of the three-loan correlation matrix**
 
