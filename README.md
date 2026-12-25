@@ -5,7 +5,7 @@ Credit risk models I have built, with the files behind them. Each folder has its
 | Project | What it does | Headline result | Built with |
 |---|---|---|---|
 | [ECL Reserve Walk & Lineage Pack](ecl-reserve-walk/) | IFRS 9 / Ind AS 109 expected-credit-loss engine on a 14,400-loan synthetic retail book, with a quarter-on-quarter reserve walk, driver attribution and data lineage | Allowance up 20.9% (₹19.64 Cr → ₹23.73 Cr) on 1.9% book growth; credit quality and the macro forecast drove it, not volume | Python (numpy, pandas), Excel, Power BI |
-| [PD-LGD Credit Risk Model](pd-lgd-model/) | Expected and unexpected loss for one, two and three correlated borrowers, checked against Monte Carlo, plus Vasicek capital | Correlation lifts unexpected loss about 13% on the three-loan book; a 0.8% point-in-time PD implies a 19.5% worst-case default rate | Excel |
+| [PD-LGD Credit Risk Model](pd-lgd-model/) | Expected and unexpected loss for one, two and three correlated borrowers, checked against Monte Carlo, plus Vasicek capital | Correlation lifts unexpected loss about 13% on the three-loan book; a 0.8% point-in-time PD implies a 22.3% worst-case default rate | Excel |
 
 Both are also written up as case studies with charts on my portfolio:
 **https://basusrinjal-arch.github.io/** → Projects → *Open case study*.

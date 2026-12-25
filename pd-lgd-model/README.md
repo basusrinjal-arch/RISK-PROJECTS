@@ -2,7 +2,7 @@
 
 Expected loss (EL) and unexpected loss (UL) for a single borrower, then for two and three borrowers with and without correlated defaults, each checked against a Monte Carlo simulation. A separate tab applies the Vasicek single-factor model to turn a point-in-time PD into capital and risk-weighted assets.
 
-**Headline:** correlation lifts unexpected loss about 13% on the three-loan book (₹57,581 → ₹64,990), and a 0.8% point-in-time PD implies a 19.5% worst-case default rate.
+**Headline:** correlation lifts unexpected loss about 13% on the three-loan book (₹57,581 → ₹64,990), and a 0.8% point-in-time PD implies a 22.3% worst-case default rate.
 
 Case study with charts: https://basusrinjal-arch.github.io/#case-pd-lgd
 
@@ -44,10 +44,10 @@ Multiplying independent standard normal draws by this lower-triangular matrix gi
 
 1. Inputs: EAD ₹20,000, LGD 35%, modelled point-in-time PD 0.8%.
 2. Basel "other retail" asset correlation from the PD: 12.83%.
-3. Gaussian copula inversion gives a through-the-cycle PD of 2.5%.
-4. Worst-case default rate at 99.9% confidence: 19.5%.
-5. Capital K = EAD × LGD × (WCDR − PD) ≈ ₹1,190.
-6. Risk-weighted assets = 12.5 × K ≈ ₹14,870.
+3. Gaussian copula inversion gives a through-the-cycle PD of 3.4%.
+4. Worst-case default rate at 99.9% confidence: 22.3%.
+5. Capital K = EAD × LGD × (WCDR − PD) ≈ ₹1,317.
+6. Risk-weighted assets = 12.5 × K ≈ ₹16,468.
 
 ## Notes
 
