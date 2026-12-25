@@ -689,8 +689,7 @@ def build_scenarios(wb, scen):
         "because losses rise faster in a bad state than they fall in a good "
         "one. Expected loss is convex in the macro variables, so the "
         "expectation of the loss exceeds the loss at the expected macro path - "
-        "Jensen's inequality, and the most useful thing an economics degree "
-        "contributes to this job.",
+        "Jensen's inequality.",
         "Two things changed between the quarters: the downside path deepened, "
         "and its weight went from 25% to 28%. Both push the weighted number up "
         "without a single loan changing.",
